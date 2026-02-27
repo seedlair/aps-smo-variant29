@@ -1,0 +1,27 @@
+@startuml
+skinparam componentStyle rectangle
+
+package "Telemetry Processing System" {
+  [Sensors] as Sensors
+  component "Receiver (DP)" as DP
+  component "Ring Buffer (BP)" as BP
+  component "Scheduler (DV)" as DV
+  component "Workers (P1..Pm)" as Workers
+  component "Drop Policy (D1OO3)" as Refuse
+  component "Statistics" as Stats
+
+  Sensors --> DP : telemetry msg
+  DP --> Workers : direct start\n(if any worker free)
+  DP --> BP : enqueue\n(D1OZ1 ring put)
+  DP --> Refuse : if buffer full\n(drop oldest)
+
+  Workers --> DV : worker freed
+  DV --> BP : pick msg\n(D2B3 ring get)
+  DV --> Workers : assign worker\n(D2P2 round-robin)
+
+  DP --> Stats
+  DV --> Stats
+  Workers --> Stats
+  Refuse --> Stats
+}
+@enduml

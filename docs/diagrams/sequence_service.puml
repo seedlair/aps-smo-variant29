@@ -1,0 +1,17 @@
+@startuml
+participant "Worker Pi" as W
+participant "Scheduler (DV)" as DV
+participant "Ring Buffer (BP)" as BP
+participant "Workers" as Workers
+participant "Statistics" as Stats
+
+W -> DV : serviceCompleted(msg)
+
+alt buffer not empty
+  DV -> BP : getRing() (D2B3)
+  DV -> Workers : assignRoundRobin(nextMsg) (D2P2)
+  DV -> Stats : completed++, startService(nextMsg)
+else buffer empty
+  DV -> Stats : completed++
+end
+@enduml

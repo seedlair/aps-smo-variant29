@@ -1,0 +1,36 @@
+@startuml
+start
+:Init events:\nfirst GEN per source + STOP;
+repeat
+  :Take nearest event from calendar;
+  :Advance model time;
+  if (Event == GEN?) then (yes)
+    :Create request;
+    :Schedule next GEN;
+    if (free worker?) then (yes)
+      :Pick worker (D2P2);
+      :Start service;\nschedule FREE;
+    else (no)
+      if (buffer has slot?) then (yes)
+        :Put to buffer (D1OZ1);
+      else (no)
+        :Drop oldest (D1OO3);\nInsert new;
+      endif
+    endif
+  else (no)
+    if (Event == FREE?) then (yes)
+      :Complete request;
+      if (buffer empty?) then (yes)
+        :Worker becomes idle;
+      else (no)
+        :Pick from buffer (D2B3);
+        :Pick worker (D2P2);
+        :Start service;\nschedule FREE;
+      endif
+    else (no)
+      :STOP reached -> no new GEN;
+    endif
+  endif
+repeat while (events exist)
+stop
+@enduml

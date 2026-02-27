@@ -1,0 +1,25 @@
+@startuml
+actor Sensor
+participant "Receiver (DP)" as DP
+participant "Workers" as W
+participant "Ring Buffer (BP)" as BP
+participant "Drop Policy (D1OO3)" as Drop
+participant "Statistics" as Stats
+
+Sensor -> DP : sendTelemetry(msg)
+
+alt free worker exists (D2P2)
+  DP -> W : assignRoundRobin(msg)
+  DP -> Stats : generated++, startedService
+else no free workers
+  alt buffer has free slot (D1OZ1)
+    DP -> BP : putRing(msg)
+    DP -> Stats : buffered++
+  else buffer full
+    DP -> Drop : dropOldest()
+    Drop -> BP : remove(oldest)
+    DP -> BP : putIntoFreedSlot(msg)
+    DP -> Stats : refused(oldest.source)++
+  end
+end
+@enduml
