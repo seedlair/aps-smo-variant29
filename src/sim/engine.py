@@ -3,8 +3,8 @@ import math
 import random
 from typing import List
 
-from sim.entities import Request, Device, Event
-from sim.buffer import RingBuffer
+from src.sim.entities import Request, Device, Event
+from src.sim.buffer import RingBuffer
 
 
 def exp_time(rate: float) -> float:

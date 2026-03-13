@@ -1,5 +1,5 @@
 from typing import Optional, List, Tuple
-from sim.entities import Request
+from src.sim.entities import Request
 
 
 class RingBuffer:

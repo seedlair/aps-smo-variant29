@@ -1,4 +1,4 @@
-from sim.engine import SMOEngine
+from src.sim.engine import SMOEngine
 
 
 def main():
