@@ -1,36 +1,49 @@
 @startuml
 start
-:Init events:\nfirst GEN per source + STOP;
+
+:Инициализация событий:\nпервое GEN для каждого источника + STOP;
+
 repeat
-  :Take nearest event from calendar;
-  :Advance model time;
-  if (Event == GEN?) then (yes)
-    :Create request;
-    :Schedule next GEN;
-    if (free worker?) then (yes)
-      :Pick worker (D2P2);
-      :Start service;\nschedule FREE;
-    else (no)
-      if (buffer has slot?) then (yes)
-        :Put to buffer (D1OZ1);
-      else (no)
-        :Drop oldest (D1OO3);\nInsert new;
+  :Взять ближайшее событие из календаря;
+  :Перемотать модельное время;
+
+  if (Событие = GEN?) then (да)
+    :Создать заявку;
+    :Запланировать следующее GEN;
+
+    if (Есть свободный прибор?) then (да)
+      :Выбрать прибор (D2P2);\nпо кругу (round-robin);
+      :Начать обслуживание;\nзапланировать FREE;
+    else (нет)
+
+      if (В буфере есть место?) then (да)
+        :Поместить в буфер (D1OZ1);\nпо кольцу;
+      else (нет)
+        :Удалить самую старую заявку (D1OO3);\nВставить новую;
       endif
+
     endif
-  else (no)
-    if (Event == FREE?) then (yes)
-      :Complete request;
-      if (buffer empty?) then (yes)
-        :Worker becomes idle;
-      else (no)
-        :Pick from buffer (D2B3);
-        :Pick worker (D2P2);
-        :Start service;\nschedule FREE;
+
+  else (нет)
+
+    if (Событие = FREE?) then (да)
+      :Завершить обслуживание заявки;
+
+      if (Буфер пуст?) then (да)
+        :Прибор становится свободным;
+      else (нет)
+        :Взять заявку из буфера (D2B3);\nпо кольцу;
+        :Выбрать прибор (D2P2);\nпо кругу;
+        :Начать обслуживание;\nзапланировать FREE;
       endif
-    else (no)
-      :STOP reached -> no new GEN;
+
+    else (нет)
+      :Событие STOP достигнуто;\nновые GEN не создаются;
     endif
+
   endif
-repeat while (events exist)
+
+repeat while (События ещё существуют?)
+
 stop
 @enduml
