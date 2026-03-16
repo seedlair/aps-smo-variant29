@@ -1,7 +1,7 @@
 import heapq
 import math
 import random
-from typing import List
+from typing import List, Optional
 
 from src.sim.entities import Request, Device, Event
 from src.sim.buffer import RingBuffer
@@ -36,11 +36,16 @@ class SMOEngine:
         self.buffer = RingBuffer(buffer_size)
 
         self.events: List[Event] = []
-        self.device_ptr = 0  # Д2П2
+        self.device_ptr = 0  # D2P2: выбор прибора по кругу
+
         self.generated_count = 0
         self.completed_count = 0
         self.dropped_count = 0
 
+        # Время занятости каждого прибора
+        self.device_busy_time = {device.device_id: 0.0 for device in self.devices}
+
+        # Счётчик заявок по источникам
         self.source_seq = {i: 0 for i in range(1, n_sources + 1)}
 
         self._init_events()
@@ -58,7 +63,6 @@ class SMOEngine:
             Event(time=self.stop_time, event_type="STOP")
         )
 
-    from typing import List, Optional
     def _pick_free_device(self) -> Optional[Device]:
         n = len(self.devices)
         for shift in range(n):
@@ -72,6 +76,7 @@ class SMOEngine:
     def _start_service(self, device: Device, request: Request):
         request.service_started_at = self.time
         service_time = exp_time(self.mu_rate)
+        self.device_busy_time[device.device_id] += service_time
         request.service_finished_at = self.time + service_time
 
         device.current_request = request
@@ -188,3 +193,26 @@ class SMOEngine:
 
         self._print_state(event)
         return True
+
+    def get_final_stats(self):
+        total_time = self.time if self.time > 0 else 1.0
+
+        refusal_probability_percent = (
+            self.dropped_count / self.generated_count * 100
+            if self.generated_count > 0 else 0.0
+        )
+
+        device_utilization_percent = {}
+        for device in self.devices:
+            busy_time = self.device_busy_time[device.device_id]
+            utilization = (busy_time / total_time) * 100
+            device_utilization_percent[device.device_id] = utilization
+
+        return {
+            "total_time": total_time,
+            "generated": self.generated_count,
+            "completed": self.completed_count,
+            "dropped": self.dropped_count,
+            "refusal_probability_percent": refusal_probability_percent,
+            "device_utilization_percent": device_utilization_percent,
+        }

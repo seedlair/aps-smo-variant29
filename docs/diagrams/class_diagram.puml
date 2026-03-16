@@ -1,0 +1,59 @@
+@startuml
+
+class Request {
+  source_id : int
+  seq : int
+  created_at : float
+  buffer_entered_at : float
+  service_started_at : float
+  service_finished_at : float
+}
+
+class Device {
+  device_id : int
+  current_request : Request
+  busy_until : float
+  is_free()
+}
+
+class Event {
+  time : float
+  event_type : str
+  source_id : int
+  device_id : int
+}
+
+class RingBuffer {
+  size : int
+  slots : list
+  put_ptr : int
+  get_ptr : int
+  put(request)
+  get()
+  is_full()
+  is_empty()
+}
+
+class SMOEngine {
+  time : float
+  devices : list
+  buffer : RingBuffer
+  events : list
+  generated_count : int
+  completed_count : int
+  dropped_count : int
+
+  step()
+  _handle_gen()
+  _handle_free()
+  _start_service()
+  _pick_free_device()
+}
+
+SMOEngine --> RingBuffer
+SMOEngine --> Device
+SMOEngine --> Event
+Device --> Request
+RingBuffer --> Request
+
+@enduml
